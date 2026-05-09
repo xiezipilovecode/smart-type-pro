@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartType Pro - 文本库管理</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 页面特定样式 */
+        .library-page-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #00ff9d, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: #888;
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: sticky;
+            top: 100px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 255, 157, 0.3) rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 157, 0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 157, 0.5);
+        }
+
+        .sidebar-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-label {
+            display: block;
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #00ff9d;
+            box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.1);
+        }
+
+        .filter-select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #00ff9d;
+        }
+
+        .checkbox-item label {
+            color: #ccc;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.6rem 0.8rem 0.6rem 2.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #00ff9d;
+            width: 300px;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ff9d, #00d4ff);
+            border: none;
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 157, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            border-color: #00ff9d;
+            color: #00ff9d;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            color: #f44336;
+        }
+
+        .btn-danger:hover {
+            background: rgba(244, 67, 54, 0.1);
+            border-color: #f44336;
+            color: #f44336;
+        }
+
+        .btn-warning {
+            background: transparent;
+            border: 1px solid rgba(255, 193, 7, 0.5);
+            color: #ffc107;
+        }
+
+        .btn-warning:hover {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: #ffc107;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        /* 统计概览 */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00ff9d;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        /* 文本列表 */
+        .texts-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* 表格样式 */
+        .texts-table-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            width: 100%;
+        }
+
+        .texts-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .texts-table th {
+            text-align: left;
+            padding: 1rem;
+            color: #888;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+        }
+
+        .texts-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        .texts-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .texts-table tr.selected {
+            background: rgba(0, 255, 157, 0.05);
+        }
+
+        .text-content {
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #ccc;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .text-content:hover {
+            white-space: normal;
+            overflow: visible;
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 10;
+            padding: 0.5rem;
+            border-radius: 4px;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 0.3rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .tag.language-cn {
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+        }
+
+        .tag.language-en {
+            background: rgba(77, 171, 247, 0.1);
+            color: #4dabf7;
+        }
+
+        .difficulty-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .difficulty-beginner {
+            background: rgba(0, 255, 157, 0.15);
+            color: #00ff9d;
+        }
+
+        .difficulty-intermediate {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+        }
+
+        .difficulty-advanced {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+
+        .difficulty-expert {
+            background: rgba(156, 39, 176, 0.15);
+            color: #e040fb;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-icon.edit:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .btn-icon.delete:hover {
+            border-color: #f44336;
+            color: #f44336;
+        }
+
+        .btn-icon.play:hover {
+            border-color: #00ff9d;
+            color: #00ff9d;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: #888;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: #00ff9d;
+            color: #00ff9d;
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, #00ff9d, #00d4ff);
+            border-color: transparent;
+            color: #000;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 模态框 - Glassmorphism + Cyberpunk 风格 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-overlay.active {
+            display: flex !important;
+            visibility: visible !important;
+        }
+
+        .modal {
+            background: linear-gradient(180deg, rgba(18, 24, 45, 0.96) 0%, rgba(10, 15, 30, 0.94) 100%) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 157, 0.22) !important;
+            border-radius: 24px;
+            max-width: 700px;
+            width: min(100%, 700px);
+            max-height: min(88vh, 920px);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
+            margin: auto;
+            position: relative;
+            color: #fff !important;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.04),
+                0 0 40px rgba(0, 255, 157, 0.12),
+                0 30px 70px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            overflow: hidden;
+            animation: modalScaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none;
+        }
+
+        @keyframes modalScaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.5), transparent);
+            z-index: 10;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+            background: linear-gradient(180deg, rgba(22, 30, 58, 0.82) 0%, rgba(18, 24, 45, 0.55) 100%);
+        }
+
+        .modal-body {
+            padding: 1.1rem 2rem 1.5rem;
+            overflow-y: auto;
+            flex-grow: 1;
+            min-height: 0;
+        }
+        
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-body::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .modal-body::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 157, 0.2);
+            border-radius: 3px;
+        }
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 157, 0.4);
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+        }
+
+        .modal-subtitle {
+            margin-top: 0.4rem;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+            background: rgba(255, 107, 107, 0.3);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #ccc;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-label .required {
+            color: #ff6b6b;
+            margin-left: 0.25rem;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 12px;
+            color: #fff !important;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #00ff9d !important;
+            box-shadow: 
+                0 0 0 3px rgba(0, 255, 157, 0.15),
+                0 0 20px rgba(0, 255, 157, 0.2) !important;
+        }
+
+        .form-textarea {
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-select option {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-hint {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 2rem 1.4rem;
+            margin-top: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+            background: linear-gradient(180deg, rgba(13, 18, 34, 0.35) 0%, rgba(13, 18, 34, 0.72) 100%);
+        }
+
+        /* 模态框按钮样式 */
+        .modal-footer .btn {
+            min-width: 112px;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .modal-footer .btn:focus-visible,
+        .modal-close:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.18), 0 0 18px rgba(0, 255, 157, 0.26);
+        }
+
+        .modal-footer .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ccc;
+        }
+
+        .modal-footer .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .modal-footer .btn-danger {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid rgba(255, 71, 87, 0.4);
+            color: #ff4757;
+        }
+
+        .modal-footer .btn-danger:hover {
+            background: rgba(255, 71, 87, 0.3);
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.3);
+        }
+
+        /* 难度滑块 */
+        .difficulty-slider {
+            margin-top: 0.5rem;
+        }
+
+        .difficulty-slider input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .difficulty-slider input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff9d, #00d4ff);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 157, 0.5);
+        }
+
+        .difficulty-slider input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 25px rgba(0, 255, 157, 0.7);
+        }
+
+        .difficulty-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .current-difficulty {
+            color: #00ff9d;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+
+        /* 标签输入容器 */
+        .tags-input-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            min-height: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .tags-input-container:focus-within {
+            border-color: #00ff9d;
+            box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.15);
+        }
+
+        .tag-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(0, 255, 157, 0.15);
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #00ff9d;
+        }
+
+        .tag-item .remove {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .tag-item .remove:hover {
+            opacity: 1;
+        }
+
+        .tags-input {
+            flex: 1;
+            min-width: 120px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .tags-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-desc {
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 警告框 */
+        .alert {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #ffc107;
+        }
+
+        .alert-danger {
+            background: rgba(244, 67, 54, 0.1);
+            border-color: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 157, 0.1);
+            border-color: rgba(0, 255, 157, 0.3);
+            color: #00ff9d;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 255, 157, 0.3);
+            border-top-color: #00ff9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 26, 46, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 16px;
+        }
+
+        /* 批量操作栏 */
+        .bulk-actions {
+            background: rgba(0, 255, 157, 0.05);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            display: none;
+        }
+
+        .bulk-actions.active {
+            display: flex;
+        }
+
+        .bulk-actions-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .selected-count {
+            color: #00ff9d;
+            font-weight: 600;
+        }
+
+        .modal-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-note {
+            padding: 1rem 1.1rem;
+            border-radius: 16px;
+            background: rgba(255, 107, 107, 0.09);
+            border: 1px solid rgba(255, 107, 107, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .modal-note p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.78);
+            line-height: 1.7;
+        }
+
+        .modal-note p + p {
+            margin-top: 0.5rem;
+        }
+
+        .modal-note strong {
+            color: #ff9a9a;
+        }
+
+        .preview-content {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, rgba(6, 10, 20, 0.52) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.3rem 1.4rem;
+            line-height: 1.9;
+            color: #d6deea;
+            font-size: 1rem;
+            min-height: 180px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .preview-meta {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .library-page-content {
+                padding: 1rem;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar-left, .toolbar-right {
+                justify-content: center;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .search-box input:focus {
+                width: 100%;
+            }
+
+            .texts-table {
+                font-size: 0.85rem;
+            }
+
+            .texts-table th,
+            .texts-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .text-content {
+                max-width: 200px;
+            }
+
+            .modal {
+                width: 100%;
+                max-height: calc(100vh - 32px);
+            }
+            .modal-header {
+                padding: 1.25rem 1.25rem 1rem;
+            }
+            .modal-body {
+                padding: 1rem 1.25rem 1.25rem;
+            }
+            .modal-footer {
+                padding: 0.9rem 1.25rem 1.2rem;
+                flex-wrap: wrap;
+            }
+            .modal-footer .btn {
+                flex: 1 1 140px;
+            }
+            .preview-content {
+                min-height: 140px;
+            }
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 157, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 157, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 - 与首页保持一致 -->
+    <header class="header" role="banner">
+        <div class="header-content">
+            <div class="logo">
+                <svg class="logo-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h.01M10 16h.01M14 16h.01"/></svg>
+                <span class="logo-text">SmartType Pro</span>
+            </div>
+            <nav class="nav-menu" role="navigation" aria-label="主导航">
+                <a href="index.html" class="nav-btn">训练</a>
+                <a href="stats.html" class="nav-btn" style="text-decoration: none;">统计</a>
+                <a href="text-library.html" class="nav-btn active" style="text-decoration: none;">文本库</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="library-page-content">
+        <header class="page-header">
+            <h1 class="page-title"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:8px" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>文本库管理</h1>
+            <p class="page-subtitle">管理和扩展你的打字训练文本库</p>
+        </header>
+
+        <!-- 警告框 -->
+        <div id="alertBox" style="display: none;"></div>
+
+        <!-- 主布局 -->
+        <div class="main-layout">
+            <!-- 侧边栏筛选 -->
+            <aside class="sidebar">
+                <h3 class="sidebar-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> 筛选条件</h3>
+                
+                <div class="filter-group">
+                    <label class="filter-label">语言</label>
+                    <select class="filter-select" id="filterLanguage">
+                        <option value="all">全部语言</option>
+                        <option value="chinese">中文</option>
+                        <option value="english">English</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">难度级别</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="diff-beginner" value="beginner" checked>
+                            <label for="diff-beginner">初级 (0-30分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="diff-intermediate" value="intermediate" checked>
+                            <label for="diff-intermediate">中级 (31-55分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="diff-advanced" value="advanced" checked>
+                            <label for="diff-advanced">高级 (56-75分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="diff-expert" value="expert" checked>
+                            <label for="diff-expert">专家 (76-100分)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">文本类型</label>
+                    <select class="filter-select" id="filterType">
+                        <option value="all">全部类型</option>
+                        <option value="paragraph">段落</option>
+                        <option value="sentence">句子</option>
+                        <option value="word">单词</option>
+                        <option value="chars">字符</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">排序方式</label>
+                    <select class="filter-select" id="filterSort">
+                        <option value="newest">最新添加</option>
+                        <option value="oldest">最早添加</option>
+                        <option value="difficulty-asc">难度: 低到高</option>
+                        <option value="difficulty-desc">难度: 高到低</option>
+                        <option value="length-asc">长度: 短到长</option>
+                        <option value="length-desc">长度: 长到短</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" data-action="resetFilters">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置筛选
+                </button>
+            </aside>
+
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="搜索文本内容...">
+                        </div>
+                        <button type="button" class="btn" data-action="add">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>添加文本
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-action="importSample">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>导入文本
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="exportLibrary">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>导出
+                        </button>
+                        <button type="button" class="btn btn-warning btn-sm" data-action="openCleanup">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>清理
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 统计概览 -->
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">总文本数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statChinese">0</div>
+                        <div class="stat-label">中文文本</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statEnglish">0</div>
+                        <div class="stat-label">英文文本</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statCategories">0</div>
+                        <div class="stat-label">类别数</div>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div class="bulk-actions" id="bulkActions">
+                    <div class="bulk-actions-left">
+                        <span class="selected-count">已选择 <span id="selectedCount">0</span> 项</span>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-danger btn-sm" data-action="bulkDelete">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>批量删除
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="clearSelection">
+                            取消选择
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 文本列表 -->
+                <div class="texts-panel" style="position: relative; overflow: hidden;">
+                    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                        <div class="loading"></div>
+                    </div>
+                    
+                    <div class="panel-header">
+                        <h2 class="panel-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>文本列表</h2>
+                        <div style="color: #888; font-size: 0.9rem;">
+                            显示 <span id="showingCount">0</span> / <span id="totalFiltered">0</span> 条
+                        </div>
+                    </div>
+
+                    <div class="texts-table-container" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+                        <table class="texts-table" id="textsTable" style="width: 100%; table-layout: fixed;">
+                            <colgroup>
+                                <col style="width: 50px;">
+                                <col style="width: 70px;">
+                                <col style="width: auto;">
+                                <col style="width: 70px;">
+                                <col style="width: 90px;">
+                                <col style="width: 70px;">
+                                <col style="width: 70px;">
+                                <col style="width: 140px;">
+                                <col style="width: 140px;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll"></th>
+                                    <th>ID</th>
+                                    <th>文本内容</th>
+                                    <th>语言</th>
+                                    <th>难度</th>
+                                    <th>类型</th>
+                                    <th>长度</th>
+                                    <th>标签</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="textsTableBody">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 空状态 -->
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">暂无文本数据</div>
+                        <div class="empty-state-desc">点击"添加文本"或"导入示例"开始创建你的文本库</div>
+                        <button type="button" class="btn" data-action="add">添加文本</button>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination" id="pagination">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 添加/编辑文本模态框 -->
+    <div class="modal-overlay" id="textModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="modalTitle">添加新文本</h3>
+                    <p class="modal-subtitle">为训练库补充高质量文本，并保持标签、难度和语言信息整洁一致。</p>
+                </div>
+                <button type="button" class="modal-close" data-action="closeModal">&times;</button>
+            </div>
+            
+            <form id="textForm" class="modal-form">
+                <div class="modal-body">
+                    <input type="hidden" id="textId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">文本内容 <span class="required">*</span></label>
+                        <textarea class="form-textarea" id="textContent" placeholder="输入你要训练的文本内容..." required></textarea>
+                        <div class="form-hint">支持中文和英文，系统会自动检测语言类型</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">语言模式</label>
+                            <select class="form-select" id="textMode" required>
+                                <option value="chinese">中文</option>
+                                <option value="english">English</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">文本类型</label>
+                            <select class="form-select" id="textType" required>
+                                <option value="paragraph">段落</option>
+                                <option value="sentence">句子</option>
+                                <option value="word">单词</option>
+                                <option value="chars">字符</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">难度评分: <span class="current-difficulty" id="difficultyValue">30</span> 分</label>
+                        <div class="difficulty-slider">
+                            <input type="range" id="difficultyScore" min="0" max="100" value="30">
+                            <div class="difficulty-display">
+                                <span>初级</span>
+                                <span>中级</span>
+                                <span>高级</span>
+                                <span>专家</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="difficultyLevel" value="beginner">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">分类标签</label>
+                        <div class="tags-input-container" id="tagsContainer">
+                            <!-- 标签将动态添加到这里 -->
+                            <input type="text" class="tags-input" id="tagsInput" placeholder="输入标签后按回车添加...">
+                        </div>
+                        <div class="form-hint">常用标签: 文学、科技、新闻、生活、历史、商业、自然</div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">来源</label>
+                        <input type="text" class="form-input" id="textSource" placeholder="例如: 自定义、经典文学、新闻报道">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-action="closeModal" data-test="modal-cancel">取消</button>
+                    <button type="submit" class="btn" id="saveBtn" data-test="modal-save">保存文本</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal" style="max-width: 450px;" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-describedby="deleteModalDesc">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="deleteModalTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>确认删除</h3>
+                    <p class="modal-subtitle">删除后文本会从本地数据库移除，相关操作不可撤销。</p>
+                </div>
+                <button type="button" class="modal-close" data-action="closeDeleteModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-panel">
+                    <div id="deleteModalDesc" class="modal-note">
+                        <p>你确定要删除这个文本吗？</p>
+                        <p><strong>此操作不可撤销</strong>，删除后将无法恢复。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="closeDeleteModal" data-test="modal-cancel">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" data-test="modal-confirm">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预览模态框 -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle" aria-describedby="previewContent">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="previewModalTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>文本预览</h3>
+                    <p class="modal-subtitle">快速检查文本内容、难度与标签，再决定是否立即开始训练。</p>
+                </div>
+                <button type="button" class="modal-close" data-action="closePreviewModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent" class="preview-content">
+                    <!-- 预览内容 -->
+                </div>
+                <div id="previewMeta" class="preview-meta">
+                    <!-- 元数据 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="closePreviewModal" data-test="modal-cancel">关闭</button>
+                <button type="button" class="btn" data-action="startTraining" data-test="modal-confirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>开始训练</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="js/utils.js"></script>
+    <script src="js/database-enhanced.js"></script>
+    <script src="js/wordbank-enhanced.js"></script>
+    <script src="js/diverse-text-library.js"></script>
+    <script src="js/text-importer.js"></script>
+    <script src="js/database-cleaner.js"></script>
+    <script src="js/text-library-manager.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Dev logs
+*.log
+
+# Runtime / temp
+tmp/
+
+# IDE & tooling local config
+.claude/
+.trae/
+.playwright-mcp/
+.sisyphus/
+
+# Temporary docs
+COMMIT_INSTRUCTIONS.md
+PR_DESCRIPTION.md
+text-library-modal-preview-mobile.png
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

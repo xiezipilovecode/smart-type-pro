@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "allowJs": true,
+    "checkJs": false,
+    "jsx": "preserve",
+    "noEmit": true,
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+    ,"lib": ["ES2020", "DOM"],
+    "typeRoots": ["./types", "./node_modules/@types"]
+  },
+  "include": [
+    "js/**/*",
+    "tests/**/*",
+    "types/**/*",
+    "*.js"
+  ]
+}

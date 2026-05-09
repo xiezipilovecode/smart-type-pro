@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SmartType Pro - 智能打字训练平台，支持中英文打字练习">
+    <meta name="keywords" content="打字训练,中文打字,英文打字,打字速度,打字软件">
+    <title>SmartType Pro - 智能打字训练平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <header class="header" role="banner">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h.01M10 16h.01M14 16h.01"/></svg>
+                    <span class="logo-text">SmartType Pro</span>
+                </div>
+                <nav class="nav-menu" role="navigation" aria-label="主导航">
+                    <button class="nav-btn active" data-page="train" role="tab" aria-selected="true" aria-controls="train-page">训练</button>
+                    <a href="stats.html" class="nav-btn" role="button" style="text-decoration: none;">统计</a>
+                    <a href="text-library.html" class="nav-btn" role="button" style="text-decoration: none;">文本库</a>
+                    <button class="nav-btn" data-page="settings" role="tab" aria-selected="false" aria-controls="settings-page">设置</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 训练页面 -->
+            <section id="train-page" class="page active">
+                <h1 class="sr-only">打字训练 — SmartType Pro</h1>
+                <div class="train-container">
+                    <!-- 模式选择 -->
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-mode="chinese">中文</button>
+                        <button class="mode-btn" data-mode="english">英文</button>
+                    </div>
+
+                    <!-- 难度选择 -->
+                    <div class="difficulty-selector">
+                        <button class="diff-btn active" data-diff="beginner">初级</button>
+                        <button class="diff-btn" data-diff="intermediate">中级</button>
+                        <button class="diff-btn" data-diff="advanced">高级</button>
+                        <button class="diff-btn" data-diff="expert">挑战</button>
+                    </div>
+
+                    <!-- 打字显示区域 -->
+                    <div class="typing-area glass-panel" role="region" aria-label="打字练习区域">
+                        <div class="typing-display" id="typing-display" role="textbox" aria-label="打字内容" aria-live="polite" aria-atomic="true">
+                            <span class="prompt-text">按任意键开始打字训练...</span>
+                        </div>
+                        <!-- 加载指示器 -->
+                        <div class="loading-indicator" id="loading-indicator" role="status" aria-label="加载中">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+
+                    <!-- 实时数据面板 -->
+                    <div class="stats-panel" role="region" aria-label="实时统计数据">
+                        <div class="stat-item glass-panel" role="status" aria-label="打字速度">
+                            <span class="stat-label">速度</span>
+                            <span class="stat-value" id="speed-display" aria-live="polite">0</span>
+                            <span class="stat-unit">WPM</span>
+                        </div>
+                        <div class="stat-item glass-panel" role="status" aria-label="准确率">
+                            <span class="stat-label">准确率</span>
+                            <span class="stat-value" id="accuracy-display" aria-live="polite">100</span>
+                            <span class="stat-unit">%</span>
+                        </div>
+                        <div class="stat-item glass-panel" role="status" aria-label="用时">
+                            <span class="stat-label">用时</span>
+                            <span class="stat-value" id="time-display">00:00</span>
+                        </div>
+                        <div class="stat-item glass-panel" role="status" aria-label="进度">
+                            <span class="stat-label">进度</span>
+                            <span class="stat-value" id="progress-display" aria-live="polite">0</span>
+                            <span class="stat-unit">%</span>
+                        </div>
+                    </div>
+
+                    <!-- 控制按钮 -->
+                    <div class="control-buttons" role="group" aria-label="训练控制">
+                        <button class="control-btn primary" id="start-btn" aria-label="开始或暂停训练">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            开始训练
+                        </button>
+                        <button class="control-btn secondary" id="reset-btn" disabled aria-label="重新开始当前段落">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            重新开始
+                        </button>
+                        <button class="control-btn" id="next-btn" disabled aria-label="切换到下一段">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            下一段
+                        </button>
+                    </div>
+
+                    <!-- 快捷键提示面板 - 美化版 -->
+                    <div class="shortcuts-panel glass-panel" role="region" aria-label="键盘快捷键指南">
+                        <div class="shortcuts-header">
+                            <div class="shortcuts-title-wrapper">
+                                <svg class="shortcuts-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h.01M10 16h.01M14 16h.01"/></svg>
+                                <span class="shortcuts-title">键盘快捷键指南</span>
+                            </div>
+                            <button class="shortcuts-toggle" id="shortcuts-toggle" aria-expanded="true" aria-controls="shortcuts-content">
+                                <span class="toggle-text">收起</span>
+                                <span class="toggle-icon">▲</span>
+                            </button>
+                        </div>
+                        <div class="shortcuts-content" id="shortcuts-content">
+                            <!-- 基础操作组 -->
+                            <div class="shortcuts-group">
+                                <h3 class="shortcuts-group-title">
+                                    <svg class="group-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                    基础操作
+                                </h3>
+                                <div class="shortcuts-grid">
+                                    <div class="shortcut-item" data-key="any">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">任意键</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">开始打字训练</span>
+                                        <span class="shortcut-hint">点击后开始计时</span>
+                                    </div>
+                                    <div class="shortcut-item" data-key="backspace">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">⌫ Backspace</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">删除/纠正字符</span>
+                                        <span class="shortcut-hint">删除最后一个字符</span>
+                                    </div>
+                                    <div class="shortcut-item" data-key="esc">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">Esc</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">下一段练习</span>
+                                        <span class="shortcut-hint">跳过当前文本</span>
+                                    </div>
+                                    <div class="shortcut-item" data-key="tab">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">Tab</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">快捷设置面板</span>
+                                        <span class="shortcut-hint">快速切换模式/难度</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 控制操作组 -->
+                            <div class="shortcuts-group">
+                                <h3 class="shortcuts-group-title">
+                                    <svg class="group-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+                                    训练控制
+                                </h3>
+                                <div class="shortcuts-grid">
+                                    <div class="shortcut-item" data-key="esc">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">Esc</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">下一段</span>
+                                        <span class="shortcut-hint">跳过当前练习</span>
+                                    </div>
+                                    <div class="shortcut-item" data-key="enter">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">↵ Enter</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">完成/确认</span>
+                                        <span class="shortcut-hint">结果页面继续</span>
+                                    </div>
+                                    <div class="shortcut-item" data-key="tab">
+                                        <div class="shortcut-key-wrapper">
+                                            <kbd class="shortcut-key">Tab</kbd>
+                                        </div>
+                                        <span class="shortcut-desc">快捷设置</span>
+                                        <span class="shortcut-hint">切换模式/难度</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 提示说明 -->
+                            <div class="shortcuts-tips">
+                                <div class="tip-item">
+                                    <svg class="tip-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                                    <span class="tip-text">提示：所有快捷键都不会与打字输入冲突，Esc 可随时切换段落，Tab 呼出设置面板</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 设置页面 -->
+            <section id="settings-page" class="page">
+                <h1 class="sr-only">设置 — SmartType Pro</h1>
+                <div class="settings-container">
+                    <h2 class="section-title">设置</h2>
+                    
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">打字设置</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">默认语言</label>
+                            <select id="default-language" class="setting-select">
+                                <option value="chinese">中文</option>
+                                <option value="english">英文</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">默认难度</label>
+                            <select id="default-difficulty" class="setting-select">
+                                <option value="beginner">初级</option>
+                                <option value="intermediate">中级</option>
+                                <option value="advanced">高级</option>
+                                <option value="expert">挑战</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">音效提示</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="sound-enabled" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">显示设置</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">字体大小</label>
+                            <input type="range" id="font-size" class="setting-range" min="16" max="32" value="24">
+                            <span class="range-value" id="font-size-value">24px</span>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">暗色模式</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dark-mode" checked disabled>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">数据管理</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">自动保存记录</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-save" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-actions">
+                            <button class="setting-btn" id="export-data">导出数据</button>
+                            <button class="setting-btn danger" id="clear-data">清除所有数据</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 打字结果弹窗 -->
+        <div class="modal" id="result-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true" tabindex="-1">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modal-title">训练结果</h2>
+                    <button class="modal-close" id="modal-close" aria-label="关闭弹窗">&times;</button>
+                </div>
+                
+                <div class="result-summary">
+                    <div class="result-main">
+                        <div class="result-wpm">
+                            <span class="big-number" id="result-wpm">0</span>
+                            <span class="result-unit">WPM</span>
+                        </div>
+                        <div class="result-accuracy">
+                            <span class="accent-number" id="result-accuracy">0</span>
+                            <span class="percent">%</span>
+                            准确率
+                        </div>
+                    </div>
+                    
+                    <div class="result-details">
+                        <div class="detail-row">
+                            <span class="detail-label">用时</span>
+                            <span class="detail-value" id="result-time">00:00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">总字符</span>
+                            <span class="detail-value" id="result-chars">0</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">错误数</span>
+                            <span class="detail-value error" id="result-errors">0</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">等级</span>
+                            <span class="detail-value" id="result-level">初级</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 智能建议 -->
+                <div class="suggestions-section">
+                    <h3 class="suggestions-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> 智能建议</h3>
+                    <div class="suggestions-list" id="suggestions-list">
+                        <!-- 建议内容将由JS动态生成 -->
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="modal-btn primary" id="next-segment">下一段 (Enter)</button>
+                    <button class="modal-btn secondary" id="view-stats">查看统计</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 命令面板 (Tab键呼出) -->
+        <div class="modal" id="command-palette" role="dialog" aria-labelledby="palette-title" aria-modal="true" tabindex="-1">
+            <div class="modal-content palette-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="palette-title">快捷设置</h2>
+                    <span class="palette-hint">按 Tab 键关闭</span>
+                </div>
+                
+                <div class="palette-section">
+                    <h3 class="palette-label">语言模式</h3>
+                    <div class="palette-options" id="palette-modes">
+                        <button class="palette-btn" data-type="mode" data-value="chinese">中文</button>
+                        <button class="palette-btn" data-type="mode" data-value="english">英文</button>
+                    </div>
+                </div>
+                
+                <div class="palette-section">
+                    <h3 class="palette-label">难度等级</h3>
+                    <div class="palette-options" id="palette-diffs">
+                        <button class="palette-btn" data-type="diff" data-value="beginner">初级</button>
+                        <button class="palette-btn" data-type="diff" data-value="intermediate">中级</button>
+                        <button class="palette-btn" data-type="diff" data-value="advanced">高级</button>
+                        <button class="palette-btn" data-type="diff" data-value="expert">挑战</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <svg class="footer-logo" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h.01M10 16h.01M14 16h.01"/></svg>
+                    <div class="footer-info">
+                        <p class="footer-text">SmartType Pro © 2026 - 智能打字训练平台</p>
+                        <p class="footer-hint">坚持练习，提升打字速度</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link" onclick="app.showShortcuts(); return false;">快捷键指南</a>
+                    <span class="footer-divider">|</span>
+                    <a href="#" class="footer-link" onclick="document.getElementById('export-data').click(); return false;">导出数据</a>
+                    <span class="footer-divider">|</span>
+                    <span class="footer-version">v2.0</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/database-enhanced.js"></script>
+    <script src="js/wordbank-enhanced.js"></script>
+    <script src="js/database-debugger.js"></script>
+    <script src="js/typing.js"></script>
+    <script src="js/stats-enhanced.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

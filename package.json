@@ -1,0 +1,26 @@
+{
+  "name": "smart-type-pro",
+  "version": "1.0.0",
+  "description": "智能打字训练平台 - 支持中英文打字练习",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 3000 -c-1",
+    "start": "npx http-server -p 3000 -c-1",
+    "build": "echo 'Build completed'"
+  },
+  "keywords": [
+    "typing",
+    "trainer",
+    "chinese",
+    "english"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.4.0",
+    "http-server": "^14.1.1",
+    "playwright": "^1.58.2",
+    "typescript": "^5.9.3",
+    "typescript-language-server": "^5.1.3"
+  }
+}
